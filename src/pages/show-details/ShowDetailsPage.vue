@@ -27,7 +27,7 @@ watch(() => route.params.id, async (param, _previous, onCleanup) => {
     return;
   }
 
-  const controller = new AbortController();
+  const controller = new globalThis.AbortController();
   onCleanup(() => controller.abort());
 
   try {

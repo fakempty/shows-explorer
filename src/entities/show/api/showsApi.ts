@@ -1,4 +1,5 @@
-﻿import type { TvShow, TvShowSearchItem } from "../model/types";
+﻿import { httpGet } from "@/shared/api";
+import type { TvShow, TvShowSearchItem } from "../model/types";
 
 const BASE_URL = "https://api.tvmaze.com";
 
@@ -27,4 +28,8 @@ export async function searchShows(
   }
   const data = (await response.json()) as TvShowSearchItem[];
   return data.map((item) => item.show);
+}
+
+export function fetchShow(id: number, signal?: AbortSignal): Promise<TvShow> {
+  return httpGet<TvShow>(`/shows/${id}`, signal);
 }

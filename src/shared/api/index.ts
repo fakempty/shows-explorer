@@ -1,1 +1,1 @@
-export { httpGet } from "./httpClient";
+export { HttpError, httpGet } from "./httpClient";

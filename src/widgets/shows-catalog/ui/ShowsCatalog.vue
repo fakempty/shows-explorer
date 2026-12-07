@@ -1,8 +1,9 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { fetchShows, ShowCard, type TvShow } from "@/entities/show";
 import { ShowFiltersBar, useShowFilters } from "@/features/filter-shows";
+import { WatchlistToggle } from "@/features/manage-watchlist";
 
 const shows = ref<TvShow[]>([]);
 const isLoading = ref(false);
@@ -125,14 +126,19 @@ onBeforeUnmount(() => {
         v-else
         class="shows-catalog__grid"
       >
-        <RouterLink
+        <div
           v-for="show in filteredShows"
           :key="show.id"
-          :to="`/shows/${show.id}`"
-          class="shows-catalog__link"
+          class="shows-catalog__item"
         >
-          <ShowCard :show="show" />
-        </RouterLink>
+          <RouterLink
+            :to="{ name: 'show-details', params: { id: show.id } }"
+            class="shows-catalog__link"
+          >
+            <ShowCard :show="show" />
+          </RouterLink>
+          <WatchlistToggle :show="show" />
+        </div>
       </div>
     </template>
   </section>
@@ -156,6 +162,13 @@ onBeforeUnmount(() => {
     text-decoration: none;
     color: inherit;
     display: block;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   &__skeleton {

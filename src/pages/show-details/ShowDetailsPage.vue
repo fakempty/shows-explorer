@@ -1,62 +1,62 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { useRoute } from "vue-router";
-import type { TvShow } from "@/entities/show";
+import { RouterLink, useRoute } from "vue-router";
+import { fetchShow, type TvShow } from "@/entities/show";
 import { useWatchlistStore } from "@/entities/watchlist";
 import { WatchlistToggle } from "@/features/manage-watchlist";
-import { httpGet } from "@/shared/api";
+import { HttpError } from "@/shared/api";
+import { ShowDetails } from "@/widgets/show-details";
+
+type DetailsState =
+  | { kind: "loading" | "not-found" | "error" }
+  | { kind: "ready"; show: TvShow };
 
 const route = useRoute();
 const watchlist = useWatchlistStore();
-const show = ref<TvShow | null>(null);
-const errorMessage = ref("");
+const state = ref<DetailsState>({ kind: "loading" });
+const retry = ref(0);
 
-watch(() => route.params.id, async (param, _previous, onCleanup) => {
-  show.value = null;
-  errorMessage.value = "";
-
+watch([() => route.params.id, retry], async ([param], _previous, onCleanup) => {
   if (typeof param !== "string" || !/^[1-9]\d*$/.test(param) || !Number.isSafeInteger(Number(param))) {
-    errorMessage.value = "Show not found.";
+    state.value = { kind: "not-found" };
     return;
   }
 
   const id = Number(param);
-  const savedShow = watchlist.shows.find((item) => item.id === id);
-  if (savedShow) {
-    show.value = savedShow;
-    return;
-  }
-
   const controller = new globalThis.AbortController();
   onCleanup(() => controller.abort());
+  state.value = { kind: "loading" };
 
   try {
-    const result = await httpGet<TvShow>("/shows/" + id, controller.signal);
-    if (!controller.signal.aborted) show.value = result;
-  } catch {
-    if (!controller.signal.aborted) errorMessage.value = "Could not load this show.";
+    const show = await fetchShow(id, controller.signal);
+    if (!controller.signal.aborted) state.value = { kind: "ready", show };
+  } catch (error) {
+    if (controller.signal.aborted) return;
+    if (error instanceof HttpError && error.status === 404) {
+      state.value = { kind: "not-found" };
+      return;
+    }
+
+    const savedShow = watchlist.shows.find((item) => item.id === id);
+    state.value = savedShow ? { kind: "ready", show: savedShow } : { kind: "error" };
   }
 }, { immediate: true });
 </script>
 
 <template>
   <main class="show-details">
-    <template v-if="show">
-      <h1>{{ show.name }}</h1>
-      <WatchlistToggle :show="show" />
-    </template>
-    <p
-      v-else-if="errorMessage"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </p>
-    <p
-      v-else
-      role="status"
-    >
-      Loading show…
-    </p>
+    <RouterLink :to="{ name: 'catalog' }" class="show-details__back">Back to catalog</RouterLink>
+    <ShowDetails v-if="state.kind === 'ready'" :key="state.show.id" :show="state.show">
+      <template #actions>
+        <WatchlistToggle :show="state.show" />
+      </template>
+    </ShowDetails>
+    <h1 v-else-if="state.kind === 'not-found'">404 — Show not found</h1>
+    <div v-else-if="state.kind === 'error'">
+      <p role="alert">Could not load this show.</p>
+      <button type="button" @click="retry++">Try again</button>
+    </div>
+    <p v-else role="status">Loading show…</p>
   </main>
 </template>
 
@@ -65,5 +65,11 @@ watch(() => route.params.id, async (param, _previous, onCleanup) => {
   max-width: 1280px;
   margin: 0 auto;
   padding: 24px 16px;
+
+  &__back {
+    display: inline-block;
+    margin-bottom: 24px;
+    color: #93c5fd;
+  }
 }
 </style>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import type { TvShow } from "@/entities/show";
+import { ShowReviews } from "@/features/add-show-review";
 import ShowCast from "./ShowCast.vue";
 
 const props = defineProps<{ show: TvShow }>();
@@ -54,6 +55,7 @@ const rating = computed(() => props.show.rating?.average?.toFixed(1) ?? "N/A");
     </div>
   </article>
   <ShowCast :show-id="show.id" />
+  <ShowReviews :show-id="show.id" />
 </template>
 
 <style scoped lang="scss">

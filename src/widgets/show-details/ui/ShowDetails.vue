@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import type { TvShow } from "@/entities/show";
+import ShowCast from "./ShowCast.vue";
 
 const props = defineProps<{ show: TvShow }>();
 const poster = computed(() => props.show.image?.original || props.show.image?.medium);
@@ -52,6 +53,7 @@ const rating = computed(() => props.show.rating?.average?.toFixed(1) ?? "N/A");
       <slot name="actions" />
     </div>
   </article>
+  <ShowCast :show-id="show.id" />
 </template>
 
 <style scoped lang="scss">

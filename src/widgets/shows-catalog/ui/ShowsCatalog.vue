@@ -1,59 +1,131 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
-import { fetchShows, ShowCard, type TvShow } from "@/entities/show";
+import {
+  fetchShows,
+  searchShows,
+  ShowCard,
+  type TvShow,
+} from "@/entities/show";
 import { ShowFiltersBar, useShowFilters } from "@/features/filter-shows";
 import { WatchlistToggle } from "@/features/manage-watchlist";
+
+const SEARCH_DEBOUNCE_MS = 350;
 
 const shows = ref<TvShow[]>([]);
 const isLoading = ref(false);
 const errorMessage = ref<string | null>(null);
-let isActive = true;
+
+let activeController: AbortController | null = null;
+let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+let isUnmounted = false;
 
 const {
   query,
   genre,
   minRating,
+  sortBy,
   availableGenres,
   filteredShows,
   hasActiveFilters,
   resetFilters,
 } = useShowFilters(shows);
 
-async function loadShows() {
+const isSearchMode = computed(() => query.value.trim().length > 0);
+
+function getHttpStatus(err: unknown): number | undefined {
+  if (typeof err === "object" && err !== null && "status" in err) {
+    const status = (err as { status?: unknown }).status;
+    return typeof status === "number" ? status : undefined;
+  }
+  return undefined;
+}
+
+async function fetchCatalogData() {
+  activeController?.abort();
+  const controller = new AbortController();
+  activeController = controller;
+
   isLoading.value = true;
   errorMessage.value = null;
 
+  const trimmed = query.value.trim();
+
   try {
-    const data = await fetchShows();
-    if (!isActive) {
+    const data = trimmed
+      ? await searchShows(trimmed, controller.signal)
+      : await fetchShows(0, controller.signal);
+
+    if (isUnmounted || controller.signal.aborted) {
       return;
     }
+
     shows.value = data;
   } catch (err) {
-    if (!isActive) {
+    if (isUnmounted || controller.signal.aborted) {
       return;
     }
+
+    if (getHttpStatus(err) === 404 && !trimmed) {
+      shows.value = [];
+      return;
+    }
+
     errorMessage.value =
       err instanceof Error ? err.message : "Failed to load shows catalog";
   } finally {
-    if (isActive) {
+    if (!isUnmounted && activeController === controller) {
       isLoading.value = false;
     }
   }
 }
 
-onMounted(() => {
-  void loadShows();
-});
+function scheduleCatalogFetch(immediate = false) {
+  if (debounceTimer) {
+    clearTimeout(debounceTimer);
+    debounceTimer = null;
+  }
+
+  if (immediate) {
+    void fetchCatalogData();
+    return;
+  }
+
+  debounceTimer = setTimeout(() => {
+    debounceTimer = null;
+    void fetchCatalogData();
+  }, SEARCH_DEBOUNCE_MS);
+}
+
+watch(
+  query,
+  () => {
+    scheduleCatalogFetch(false);
+  },
+  { immediate: true },
+);
 
 onBeforeUnmount(() => {
-  isActive = false;
+  isUnmounted = true;
+  if (debounceTimer) {
+    clearTimeout(debounceTimer);
+  }
+  activeController?.abort();
 });
 </script>
 
 <template>
   <section class="shows-catalog">
+    <ShowFiltersBar
+      v-model:query="query"
+      v-model:genre="genre"
+      v-model:min-rating="minRating"
+      v-model:sort-by="sortBy"
+      :genres="availableGenres"
+      :has-active-filters="hasActiveFilters"
+      @reset="resetFilters"
+    />
+
     <div
       v-if="isLoading"
       class="shows-catalog__grid"
@@ -77,33 +149,20 @@ onBeforeUnmount(() => {
       <button
         type="button"
         class="shows-catalog__retry"
-        @click="loadShows"
+        @click="scheduleCatalogFetch(true)"
       >
         Try again
       </button>
     </div>
 
-    <div
-      v-else-if="shows.length === 0"
-      class="shows-catalog__state"
-    >
-      <p class="shows-catalog__message">
-        No shows found.
-      </p>
-    </div>
-
     <template v-else>
-      <ShowFiltersBar
-        v-model:query="query"
-        v-model:genre="genre"
-        v-model:min-rating="minRating"
-        :genres="availableGenres"
-        :has-active-filters="hasActiveFilters"
-        @reset="resetFilters"
-      />
-
       <p class="shows-catalog__count">
-        Showing {{ filteredShows.length }} of {{ shows.length }} shows
+        <template v-if="isSearchMode">
+          Found {{ filteredShows.length }} shows for "{{ query.trim() }}"
+        </template>
+        <template v-else>
+          Showing {{ filteredShows.length }} of {{ shows.length }} shows
+        </template>
       </p>
 
       <div
@@ -111,9 +170,10 @@ onBeforeUnmount(() => {
         class="shows-catalog__state"
       >
         <p class="shows-catalog__message">
-          No shows match the selected filters.
+          No shows match the selected search or filters.
         </p>
         <button
+          v-if="hasActiveFilters"
           type="button"
           class="shows-catalog__retry"
           @click="resetFilters"

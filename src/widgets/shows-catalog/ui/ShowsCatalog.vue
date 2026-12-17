@@ -30,8 +30,8 @@ const hasNextPage = ref(false);
 const isLoading = ref(false);
 const errorMessage = ref<string | null>(null);
 
-let activeController: AbortController | null = null;
-let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+let activeController: globalThis.AbortController | null = null;
+let debounceTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
 let isSyncingFromRoute = false;
 let isUnmounted = false;
 
@@ -149,7 +149,7 @@ async function syncUrlQuery() {
 
 async function fetchCatalogData() {
   activeController?.abort();
-  const controller = new AbortController();
+  const controller = new globalThis.AbortController();
   activeController = controller;
 
   isLoading.value = true;
@@ -192,7 +192,7 @@ async function fetchCatalogData() {
 
 function scheduleCatalogFetch(immediate = false) {
   if (debounceTimer) {
-    clearTimeout(debounceTimer);
+    globalThis.clearTimeout(debounceTimer);
     debounceTimer = null;
   }
 
@@ -201,7 +201,7 @@ function scheduleCatalogFetch(immediate = false) {
     return;
   }
 
-  debounceTimer = setTimeout(() => {
+  debounceTimer = globalThis.setTimeout(() => {
     debounceTimer = null;
     void fetchCatalogData();
   }, SEARCH_DEBOUNCE_MS);
@@ -262,7 +262,7 @@ watch([genre, minRating, sortBy], () => {
 onBeforeUnmount(() => {
   isUnmounted = true;
   if (debounceTimer) {
-    clearTimeout(debounceTimer);
+    globalThis.clearTimeout(debounceTimer);
   }
   activeController?.abort();
 });

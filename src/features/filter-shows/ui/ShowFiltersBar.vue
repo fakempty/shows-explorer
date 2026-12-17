@@ -1,7 +1,10 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
+import type { RatingSortOrder } from "../model/useShowFilters";
+
 const query = defineModel<string>("query", { required: true });
 const genre = defineModel<string>("genre", { required: true });
 const minRating = defineModel<number>("minRating", { required: true });
+const sortBy = defineModel<RatingSortOrder>("sortBy", { required: true });
 
 defineProps<{
   genres: string[];
@@ -56,6 +59,22 @@ const emit = defineEmits<{
       </option>
       <option :value="8">
         8.0+
+      </option>
+    </select>
+
+    <select
+      v-model="sortBy"
+      aria-label="Sort by rating"
+      class="filters-bar__select"
+    >
+      <option value="default">
+        Default order
+      </option>
+      <option value="rating_desc">
+        Rating: High to Low
+      </option>
+      <option value="rating_asc">
+        Rating: Low to High
       </option>
     </select>
 

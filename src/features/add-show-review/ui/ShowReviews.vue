@@ -1,66 +1,156 @@
 <script setup lang="ts">
+import { toTypedSchema } from "@vee-validate/zod";
+import Button from "primevue/button";
+import InputText from "primevue/inputtext";
+import Textarea from "primevue/textarea";
+import { useForm } from "vee-validate";
 import { computed, ref } from "vue";
+import { reviewSchema } from "../model/reviewSchema";
 import { useReviewStore } from "../model/reviewStore";
 
 const props = defineProps<{ showId: number }>();
 const store = useReviewStore();
 const reviews = computed(() => store.byShow[props.showId] ?? []);
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
-const author = ref("");
-const rating = ref<number | "">("");
-const text = ref("");
-const error = ref("");
 const status = ref("");
+const { errors, defineField, handleSubmit, isSubmitting } = useForm({
+  validationSchema: toTypedSchema(reviewSchema),
+  initialValues: { author: "", rating: "", text: "" },
+});
 
-function submitReview(): void {
-  status.value = "";
-  const draft = { author: author.value, rating: Number(rating.value), text: text.value };
+const [author, authorAttrs] = defineField("author");
+const [rating, ratingAttrs] = defineField("rating");
+const [text, textAttrs] = defineField("text");
+
+const submitReview = handleSubmit((draft, { resetForm }) => {
   const result = store.addReview(props.showId, draft);
   if (result === "invalid") {
-    error.value = "Enter your name, a whole-number rating from 1 to 10, and a review.";
+    status.value = "Unable to add this review.";
     return;
   }
 
-  error.value = "";
+  resetForm();
   status.value = result === "saved" ? "Review added." : "Review added for this session. Browser storage is unavailable.";
-  author.value = "";
-  rating.value = "";
-  text.value = "";
-}
+});
 </script>
 
 <template>
-  <section class="reviews" aria-labelledby="reviews-heading">
-    <h2 id="reviews-heading">Reviews</h2>
-    <form class="reviews__form" @submit.prevent="submitReview">
-      <label>
-        Name
-        <input v-model="author" name="author" autocomplete="name" required>
-      </label>
-      <label>
-        Rating (1–10)
-        <input v-model.number="rating" name="rating" type="number" min="1" max="10" step="1" required>
-      </label>
-      <label>
-        Review
-        <textarea v-model="text" name="review" rows="4" required />
-      </label>
-      <button type="submit">Add review</button>
-      <p v-if="error" role="alert">{{ error }}</p>
-      <p v-if="status" role="status">{{ status }}</p>
+  <section
+    class="reviews"
+    aria-labelledby="reviews-heading"
+  >
+    <h2 id="reviews-heading">
+      Reviews
+    </h2>
+    <form
+      class="reviews__form"
+      novalidate
+      @input="status = ''"
+      @submit="submitReview"
+    >
+      <div class="reviews__field">
+        <label for="review-author">
+          Name
+        </label>
+        <InputText
+          id="review-author"
+          v-model="author"
+          v-bind="authorAttrs"
+          name="author"
+          autocomplete="name"
+          required
+          :aria-invalid="!!errors.author"
+          :aria-describedby="errors.author ? 'author-error' : undefined"
+        />
+        <small
+          v-if="errors.author"
+          id="author-error"
+          role="alert"
+        >
+          {{ errors.author }}
+        </small>
+      </div>
+      <div class="reviews__field">
+        <label for="review-rating">
+          Rating (1–10)
+        </label>
+        <InputText
+          id="review-rating"
+          v-model="rating"
+          v-bind="ratingAttrs"
+          name="rating"
+          type="number"
+          min="1"
+          max="10"
+          step="1"
+          required
+          :aria-invalid="!!errors.rating"
+          :aria-describedby="errors.rating ? 'rating-error' : undefined"
+        />
+        <small
+          v-if="errors.rating"
+          id="rating-error"
+          role="alert"
+        >
+          {{ errors.rating }}
+        </small>
+      </div>
+      <div class="reviews__field">
+        <label for="review-text">
+          Review
+        </label>
+        <Textarea
+          id="review-text"
+          v-model="text"
+          v-bind="textAttrs"
+          name="text"
+          rows="4"
+          required
+          :aria-invalid="!!errors.text"
+          :aria-describedby="errors.text ? 'text-error' : undefined"
+        />
+        <small
+          v-if="errors.text"
+          id="text-error"
+          role="alert"
+        >
+          {{ errors.text }}
+        </small>
+      </div>
+      <Button
+        type="submit"
+        label="Add review"
+        :disabled="isSubmitting"
+      />
+      <p
+        v-if="status"
+        role="status"
+      >
+        {{ status }}
+      </p>
     </form>
 
-    <ul v-if="reviews.length" class="reviews__list">
-      <li v-for="review in reviews" :key="review.id">
+    <ul
+      v-if="reviews.length"
+      class="reviews__list"
+    >
+      <li
+        v-for="review in reviews"
+        :key="review.id"
+      >
         <h3>{{ review.author }}</h3>
         <p class="reviews__meta">
           {{ review.rating }}/10 ·
           <time :datetime="new Date(review.createdAt).toISOString()">{{ dateFormat.format(review.createdAt) }}</time>
         </p>
-        <p class="reviews__text">{{ review.text }}</p>
+        <p class="reviews__text">
+          {{ review.text }}
+        </p>
       </li>
     </ul>
-    <p v-else>No reviews yet.</p>
+    <p v-else>
+      No reviews yet.
+    </p>
   </section>
 </template>
 
@@ -69,32 +159,68 @@ function submitReview(): void {
   margin-top: 32px;
   max-width: 720px;
 
-  &__form, label {
+  &__form {
     display: grid;
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) 10rem;
+    gap: 16px;
+
+    @media (max-width: 520px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    p { margin: 0; }
   }
 
-  &__form { gap: 14px; }
+  &__field {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-width: 0;
+
+    &:has(textarea) { grid-column: 1 / -1; }
+  }
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+
+  small { color: #fca5a5; }
+
+  textarea { resize: vertical; }
 
   input, textarea {
     width: 100%;
-    padding: 8px 10px;
+    min-width: 0;
+    padding: 10px 12px;
     border: 1px solid #64748b;
-    border-radius: 6px;
+    border-radius: 8px;
     background: #1e293b;
     color: inherit;
     font: inherit;
+
+    &[aria-invalid="true"] { border-color: #fca5a5; }
+  }
+
+  :focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
   }
 
   button {
+    grid-column: 1 / -1;
     justify-self: start;
     border: 1px solid #60a5fa;
     border-radius: 8px;
-    padding: 8px 12px;
+    padding: 10px 16px;
     background: #1d4ed8;
     color: #fff;
     font: inherit;
+    font-weight: 600;
     cursor: pointer;
+
+    &:hover { background: #2563eb; }
   }
 
   &__list {

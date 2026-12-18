@@ -100,9 +100,9 @@ const emit = defineEmits<{
   &__select {
     padding: 8px 12px;
     border-radius: 8px;
-    border: 1px solid #2e3444;
-    background: #181a20;
-    color: #f4f6fb;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
     font-size: 0.95rem;
   }
 
@@ -115,7 +115,7 @@ const emit = defineEmits<{
     border-radius: 8px;
     border: 1px solid #3b82f6;
     background: transparent;
-    color: #93c5fd;
+    color: var(--link);
     font-weight: 600;
     cursor: pointer;
 

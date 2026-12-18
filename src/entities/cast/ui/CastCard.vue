@@ -28,7 +28,7 @@ watch(photo, () => { photoFailed.value = false; });
 .cast-card {
   overflow: hidden;
   border-radius: 8px;
-  background: #1e293b;
+  background: var(--surface);
 
   img, &__placeholder {
     width: 100%;
@@ -43,8 +43,8 @@ watch(photo, () => { photoFailed.value = false; });
   &__placeholder {
     display: grid;
     place-items: center;
-    color: #cbd5e1;
-    background: #273449;
+    color: var(--muted);
+    background: var(--raised);
   }
 
   h3, p {
@@ -54,6 +54,6 @@ watch(photo, () => { photoFailed.value = false; });
 
   h3 { font-size: 1rem; }
 
-  p { color: #cbd5e1; }
+  p { color: var(--muted); }
 }
 </style>

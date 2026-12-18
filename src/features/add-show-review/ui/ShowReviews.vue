@@ -183,10 +183,10 @@ const submitReview = handleSubmit((draft, { resetForm }) => {
   label {
     font-size: 0.875rem;
     font-weight: 600;
-    color: #cbd5e1;
+    color: var(--muted);
   }
 
-  small { color: #fca5a5; }
+  small { color: var(--error); }
 
   textarea { resize: vertical; }
 
@@ -196,15 +196,15 @@ const submitReview = handleSubmit((draft, { resetForm }) => {
     padding: 10px 12px;
     border: 1px solid #64748b;
     border-radius: 8px;
-    background: #1e293b;
+    background: var(--surface);
     color: inherit;
     font: inherit;
 
-    &[aria-invalid="true"] { border-color: #fca5a5; }
+    &[aria-invalid="true"] { border-color: var(--error); }
   }
 
   :focus-visible {
-    outline: 2px solid #93c5fd;
+    outline: 2px solid var(--link);
     outline-offset: 2px;
   }
 
@@ -232,14 +232,14 @@ const submitReview = handleSubmit((draft, { resetForm }) => {
     li {
       padding: 14px;
       border-radius: 8px;
-      background: #1e293b;
+      background: var(--surface);
       overflow-wrap: anywhere;
     }
   }
 
   h3, &__meta { margin: 0 0 4px; }
 
-  &__meta { color: #cbd5e1; }
+  &__meta { color: var(--muted); }
 
   &__text {
     margin: 8px 0 0;

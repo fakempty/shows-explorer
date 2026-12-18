@@ -389,7 +389,7 @@ onBeforeUnmount(() => {
   &__count {
     margin: 0 0 16px;
     font-size: 0.9rem;
-    color: #9aa2b2;
+    color: var(--muted);
   }
 
   &__grid {
@@ -414,7 +414,7 @@ onBeforeUnmount(() => {
   &__skeleton {
     aspect-ratio: 2 / 3;
     border-radius: 10px;
-    background: #232732;
+    background: var(--raised);
     animation: pulse 1.2s infinite ease-in-out;
   }
 
@@ -429,7 +429,7 @@ onBeforeUnmount(() => {
 
   &__message {
     margin: 0;
-    color: #cbd2e1;
+    color: var(--muted);
   }
 
   &__retry,
@@ -462,7 +462,7 @@ onBeforeUnmount(() => {
 
   &__page-info {
     font-size: 0.95rem;
-    color: #cbd2e1;
+    color: var(--muted);
     font-weight: 600;
   }
 }

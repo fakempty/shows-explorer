@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed } from "vue";
 import type { TvShow } from "../model/types";
 
@@ -64,8 +64,8 @@ const ratingText = computed(() =>
   flex-direction: column;
   border-radius: 10px;
   overflow: hidden;
-  background: #181a20;
-  color: #f4f6fb;
+  background: var(--surface);
+  color: var(--text);
   transition: transform 0.15s ease;
 
   &:hover {
@@ -75,7 +75,7 @@ const ratingText = computed(() =>
   &__poster-wrap {
     position: relative;
     aspect-ratio: 2 / 3;
-    background: #232732;
+    background: var(--raised);
   }
 
   &__poster {
@@ -92,7 +92,7 @@ const ratingText = computed(() =>
     align-items: center;
     justify-content: center;
     font-size: 0.875rem;
-    color: #9aa2b2;
+    color: var(--muted);
   }
 
   &__rating {
@@ -102,6 +102,7 @@ const ratingText = computed(() =>
     padding: 2px 8px;
     border-radius: 999px;
     background: rgba(15, 17, 22, 0.85);
+    color: #fff;
     font-size: 0.8rem;
     font-weight: 600;
   }
@@ -129,8 +130,8 @@ const ratingText = computed(() =>
     font-size: 0.75rem;
     padding: 2px 8px;
     border-radius: 6px;
-    background: #262b38;
-    color: #cbd2e1;
+    background: var(--raised);
+    color: var(--muted);
   }
 }
 </style>

@@ -1,4 +1,4 @@
-import { computed, ref, watch } from "vue";
+import { computed, ref } from "vue";
 import { defineStore } from "pinia";
 import type { TvShow } from "@/entities/show/@x/watchlist";
 
@@ -23,23 +23,18 @@ function isShow(value: unknown): value is TvShow {
     && (premiered == null || typeof premiered === "string");
 }
 
-function readWatchlist(): TvShow[] {
-  try {
-    const data: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
-    if (!Array.isArray(data)) return [];
+function restoreWatchlist(data: unknown): TvShow[] {
+  if (!Array.isArray(data)) return [];
 
-    const shows = new Map<number, TvShow>();
-    for (const show of data) {
-      if (isShow(show)) shows.set(show.id, show);
-    }
-    return [...shows.values()];
-  } catch {
-    return [];
+  const shows = new Map<number, TvShow>();
+  for (const show of data) {
+    if (isShow(show)) shows.set(show.id, show);
   }
+  return [...shows.values()];
 }
 
 export const useWatchlistStore = defineStore("watchlist", () => {
-  const shows = ref<TvShow[]>(readWatchlist());
+  const shows = ref<TvShow[]>([]);
   const ids = computed(() => new Set(shows.value.map((show) => show.id)));
   const count = computed(() => shows.value.length);
 
@@ -55,13 +50,7 @@ export const useWatchlistStore = defineStore("watchlist", () => {
     if (hasShow(id)) shows.value = shows.value.filter((show) => show.id !== id);
   }
 
-  watch(shows, (items) => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(items));
-    } catch {
-      // The watchlist remains usable for this session when storage is unavailable.
-    }
-  }, { flush: "sync" });
-
   return { shows, count, hasShow, addShow, removeShow };
+}, {
+  persist: { key: storageKey, field: "shows", restore: restoreWatchlist },
 });

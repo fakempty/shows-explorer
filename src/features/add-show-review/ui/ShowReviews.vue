@@ -23,14 +23,13 @@ const [rating, ratingAttrs] = defineField("rating");
 const [text, textAttrs] = defineField("text");
 
 const submitReview = handleSubmit((draft, { resetForm }) => {
-  const result = store.addReview(props.showId, draft);
-  if (result === "invalid") {
+  if (!store.addReview(props.showId, draft)) {
     status.value = "Unable to add this review.";
     return;
   }
 
   resetForm();
-  status.value = result === "saved" ? "Review added." : "Review added for this session. Browser storage is unavailable.";
+  status.value = !store.$storageFailed ? "Review added." : "Review added for this session. Browser storage is unavailable.";
 });
 </script>
 

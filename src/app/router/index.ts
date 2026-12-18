@@ -14,6 +14,11 @@ export const router = createRouter({
       component: () => import("@/pages/show-details").then((m) => m.ShowDetailsPage)
     },
     {
+      path: "/shows/:id/episodes",
+      name: "show-episodes",
+      component: () => import("@/pages/show-episodes").then((m) => m.ShowEpisodesPage)
+    },
+    {
       path: "/watchlist",
       name: "watchlist",
       component: () => import("@/pages/watchlist").then((m) => m.WatchlistPage)

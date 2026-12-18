@@ -1,28 +1,9 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
-import { CastCard, fetchShowCast, type CastMember } from "@/entities/cast";
+import { CastCard } from "@/entities/cast";
+import { useShowCast } from "../model/useShowCast";
 
 const props = defineProps<{ showId: number }>();
-const cast = ref<CastMember[]>([]);
-const loading = ref(true);
-const failed = ref(false);
-
-watch(() => props.showId, async (showId, _previous, onCleanup) => {
-  const controller = new globalThis.AbortController();
-  onCleanup(() => controller.abort());
-  cast.value = [];
-  loading.value = true;
-  failed.value = false;
-
-  try {
-    const members = await fetchShowCast(showId, controller.signal);
-    if (!controller.signal.aborted) cast.value = members;
-  } catch {
-    if (!controller.signal.aborted) failed.value = true;
-  } finally {
-    if (!controller.signal.aborted) loading.value = false;
-  }
-}, { immediate: true });
+const { cast, loading, failed } = useShowCast(() => props.showId);
 </script>
 
 <template>

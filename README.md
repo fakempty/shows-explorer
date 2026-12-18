@@ -4,6 +4,7 @@ A Vue 3 + TypeScript web application for browsing, searching, filtering, and man
 
 - **Live Demo:** https://shows-explorer.vercel.app
 - **Repository:** https://github.com/fakempty/shows-explorer
+- **Project Board:** [shows-explorer](https://github.com/users/fakempty/projects/1)
 
 ## Tech Stack
 

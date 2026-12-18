@@ -135,4 +135,16 @@ const ratingText = computed(() =>
     color: var(--muted);
   }
 }
+
+/* equal-card-body-fix */
+.show-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.show-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
 </style>

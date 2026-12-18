@@ -10,8 +10,15 @@ const { state, retry } = useShowDetails(() => route.params.id);
 
 <template>
   <main class="show-details">
-    <RouterLink :to="{ name: 'catalog' }" class="show-details__back">Back to catalog</RouterLink>
-    <ShowDetails v-if="state.kind === 'ready'" :key="state.show.id" :show="state.show">
+    <RouterLink
+      :to="{ name: 'catalog' }"
+      class="show-details__back"
+    >Back to catalog</RouterLink>
+    <ShowDetails
+      v-if="state.kind === 'ready'"
+      :key="state.show.id"
+      :show="state.show"
+    >
       <template #actions>
         <WatchlistToggle :show="state.show" />
         <RouterLink
@@ -22,12 +29,26 @@ const { state, retry } = useShowDetails(() => route.params.id);
         </RouterLink>
       </template>
     </ShowDetails>
-    <h1 v-else-if="state.kind === 'not-found'">404 — Show not found</h1>
+    <h1 v-else-if="state.kind === 'not-found'">
+      404 — Show not found
+    </h1>
     <div v-else-if="state.kind === 'error'">
-      <p role="alert">Could not load this show.</p>
-      <button type="button" @click="retry">Try again</button>
+      <p role="alert">
+        Could not load this show.
+      </p>
+      <button
+        type="button"
+        @click="retry"
+      >
+        Try again
+      </button>
     </div>
-    <p v-else role="status">Loading show…</p>
+    <p
+      v-else
+      role="status"
+    >
+      Loading show…
+    </p>
   </main>
 </template>
 

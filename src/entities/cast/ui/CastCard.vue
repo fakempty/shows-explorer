@@ -18,7 +18,10 @@ watch(photo, () => { photoFailed.value = false; });
       loading="lazy"
       @error="photoFailed = true"
     >
-    <span v-else class="cast-card__placeholder">No photo</span>
+    <span
+      v-else
+      class="cast-card__placeholder"
+    >No photo</span>
     <h3>{{ member.person.name }}</h3>
     <p>{{ member.character.name }}</p>
   </article>

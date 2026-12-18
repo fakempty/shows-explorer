@@ -1,4 +1,4 @@
-import { TVMAZE_BASE_URL } from "@/shared/config/api";
+import { TVMAZE_BASE_URL } from "@/shared/config";
 
 export class HttpError extends Error {
   constructor(public readonly status: number, statusText: string) {

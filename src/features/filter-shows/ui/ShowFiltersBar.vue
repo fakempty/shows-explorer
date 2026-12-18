@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SearchField } from "@/shared/ui";
 import type { RatingSortOrder } from "../model/useShowFilters";
 
 const query = defineModel<string>("query", { required: true });
@@ -18,13 +19,12 @@ const emit = defineEmits<{
 
 <template>
   <div class="filters-bar">
-    <input
+    <SearchField
       v-model="query"
-      type="search"
       placeholder="Search show by title..."
-      aria-label="Search show by title"
+      label="Search show by title"
       class="filters-bar__input"
-    >
+    />
 
     <select
       v-model="genre"

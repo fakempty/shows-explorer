@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PageControls, StateMessage } from "@/shared/ui";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import {
@@ -292,22 +293,13 @@ onBeforeUnmount(() => {
       />
     </div>
 
-    <div
+    <StateMessage
       v-else-if="errorMessage"
-      class="shows-catalog__state"
       role="alert"
-    >
-      <p class="shows-catalog__message">
-        {{ errorMessage }}
-      </p>
-      <button
-        type="button"
-        class="shows-catalog__retry"
-        @click="scheduleCatalogFetch(true)"
-      >
-        Try again
-      </button>
-    </div>
+      :message="errorMessage"
+      action-label="Try again"
+      @action="scheduleCatalogFetch(true)"
+    />
 
     <template v-else>
       <p class="shows-catalog__count">
@@ -320,22 +312,12 @@ onBeforeUnmount(() => {
         </template>
       </p>
 
-      <div
+      <StateMessage
         v-if="filteredShows.length === 0"
-        class="shows-catalog__state"
-      >
-        <p class="shows-catalog__message">
-          No shows match the selected search or filters.
-        </p>
-        <button
-          v-if="hasActiveFilters"
-          type="button"
-          class="shows-catalog__retry"
-          @click="handleResetFilters"
-        >
-          Reset filters
-        </button>
-      </div>
+        message="No shows match the selected search or filters."
+        :action-label="hasActiveFilters ? 'Reset filters' : undefined"
+        @action="handleResetFilters"
+      />
 
       <template v-else>
         <div class="shows-catalog__grid">
@@ -354,31 +336,14 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <nav
+        <PageControls
           v-if="!isSearchMode"
           class="shows-catalog__pagination"
-          aria-label="Catalog pagination"
-        >
-          <button
-            type="button"
-            class="shows-catalog__page-btn"
-            :disabled="page === 0"
-            @click="goToPage(page - 1)"
-          >
-            Previous
-          </button>
-          <span class="shows-catalog__page-info">
-            Page {{ page + 1 }}
-          </span>
-          <button
-            type="button"
-            class="shows-catalog__page-btn"
-            :disabled="!hasNextPage"
-            @click="goToPage(page + 1)"
-          >
-            Next
-          </button>
-        </nav>
+          label="Catalog pagination"
+          :page="page"
+          :has-next="hasNextPage"
+          @change="goToPage"
+        />
       </template>
     </template>
   </section>
@@ -418,53 +383,7 @@ onBeforeUnmount(() => {
     animation: pulse 1.2s infinite ease-in-out;
   }
 
-  &__state {
-    padding: 32px 16px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-
-  &__message {
-    margin: 0;
-    color: var(--muted);
-  }
-
-  &__retry,
-  &__page-btn {
-    padding: 8px 16px;
-    border-radius: 8px;
-    border: none;
-    background: #3b82f6;
-    color: #fff;
-    font-weight: 600;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-      background: #2563eb;
-    }
-
-    &:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-  }
-
-  &__pagination {
-    margin-top: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-  }
-
-  &__page-info {
-    font-size: 0.95rem;
-    color: var(--muted);
-    font-weight: 600;
-  }
+  &__pagination { margin-top: 24px; }
 }
 
 @keyframes pulse {

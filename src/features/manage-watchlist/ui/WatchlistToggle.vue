@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { fetchShow, type TvShow } from "@/entities/show";
 import { useWatchlistStore } from "@/entities/watchlist";
+import { ActionButton } from "@/shared/ui";
 
 const props = defineProps<{ show: TvShow }>();
 const watchlist = useWatchlistStore();
@@ -52,45 +53,15 @@ async function toggle(): Promise<void> {
 </script>
 
 <template>
-  <button
-    type="button"
+  <ActionButton
     class="watchlist-toggle"
     :class="{ 'watchlist-toggle--saved': isSaved }"
+    :secondary="isSaved"
     :aria-label="label + ': ' + show.name"
-    :disabled="pending"
-    :aria-busy="pending"
+    :pending="pending"
     aria-live="polite"
     @click="toggle"
   >
     {{ label }}
-  </button>
+  </ActionButton>
 </template>
-
-<style scoped lang="scss">
-.watchlist-toggle {
-  border: 1px solid #60a5fa;
-  border-radius: 8px;
-  padding: 8px 12px;
-  background: #1d4ed8;
-  color: #fff;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-
-  &--saved {
-    background: var(--surface);
-    color: var(--link);
-  }
-
-  &:disabled {
-    cursor: wait;
-    opacity: 0.75;
-  }
-
-  &:hover:not(:disabled) {
-    background: #1e40af;
-    color: #fff;
-  }
-}
-</style>

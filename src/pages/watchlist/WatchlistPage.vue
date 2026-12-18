@@ -83,8 +83,15 @@ const watchlist = useWatchlistStore();
   }
 
   &__card-link {
+    display: flex;
+    flex: 1 1 auto;
     color: inherit;
     text-decoration: none;
+
+    > * {
+      flex: 1 1 auto;
+      height: 100%;
+    }
   }
 }
 </style>

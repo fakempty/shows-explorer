@@ -108,6 +108,7 @@ const ratingText = computed(() =>
   }
 
   &__body {
+    overflow-wrap: anywhere;
     padding: 12px;
     display: flex;
     flex-direction: column;

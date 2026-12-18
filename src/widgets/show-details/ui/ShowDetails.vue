@@ -62,6 +62,7 @@ const rating = computed(() => props.show.rating?.average?.toFixed(1) ?? "N/A");
 
 <style scoped lang="scss">
 .details {
+  overflow-wrap: anywhere;
   display: grid;
   grid-template-columns: minmax(140px, 240px) minmax(0, 1fr);
   align-items: start;

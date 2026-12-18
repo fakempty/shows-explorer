@@ -352,6 +352,7 @@ onBeforeUnmount(() => {
 <style scoped lang="scss">
 .shows-catalog {
   &__count {
+    overflow-wrap: anywhere;
     margin: 0 0 16px;
     font-size: 0.9rem;
     color: var(--muted);

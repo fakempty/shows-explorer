@@ -8,7 +8,8 @@
     "build": "vue-tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "prepare": "husky"
   },
   "dependencies": {
     "@vee-validate/zod": "^4.15.1",
@@ -29,6 +30,7 @@
     "@vue/tsconfig": "^0.9.1",
     "eslint": "^10.15.0",
     "eslint-plugin-vue": "^10.12.1",
+    "husky": "^9.1.7",
     "sass": "^1.108.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",

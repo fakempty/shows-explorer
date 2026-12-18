@@ -42,12 +42,13 @@ function toggle(): void {
   cursor: pointer;
 
   &--saved {
-    background: #1e293b;
-    color: #dbeafe;
+    background: var(--surface);
+    color: var(--link);
   }
 
   &:hover {
     background: #1e40af;
+    color: #fff;
   }
 }
 </style>

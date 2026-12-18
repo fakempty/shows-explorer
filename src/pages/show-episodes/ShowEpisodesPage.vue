@@ -83,7 +83,7 @@ const { showId, state, seasons, retry } = useShowEpisodes(() => route.params.id)
   padding: 24px 16px;
 
   &__back {
-    color: #93c5fd;
+    color: var(--link);
   }
 
   &__list {
@@ -99,12 +99,12 @@ const { showId, state, seasons, retry } = useShowEpisodes(() => route.params.id)
     justify-content: space-between;
     gap: 8px 16px;
     padding: 12px 16px;
-    background: #1e293b;
+    background: var(--surface);
     border-radius: 8px;
     overflow-wrap: anywhere;
 
     time {
-      color: #cbd5e1;
+      color: var(--muted);
     }
   }
 

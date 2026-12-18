@@ -73,8 +73,8 @@ const rating = computed(() => props.show.rating?.average?.toFixed(1) ?? "N/A");
     overflow: hidden;
     aspect-ratio: 2 / 3;
     border-radius: 10px;
-    background: #1e293b;
-    color: #cbd5e1;
+    background: var(--surface);
+    color: var(--muted);
 
     img {
       width: 100%;
@@ -88,7 +88,7 @@ const rating = computed(() => props.show.rating?.average?.toFixed(1) ?? "N/A");
     flex-wrap: wrap;
     gap: 12px 24px;
 
-    dt { color: #cbd5e1; }
+    dt { color: var(--muted); }
     dd { margin: 2px 0 0; }
   }
 

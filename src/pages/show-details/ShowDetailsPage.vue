@@ -40,13 +40,13 @@ const { state, retry } = useShowDetails(() => route.params.id);
   &__back {
     display: inline-block;
     margin-bottom: 24px;
-    color: #93c5fd;
+    color: var(--link);
   }
 
   &__episodes {
     display: inline-block;
     margin-inline-start: 12px;
-    color: #93c5fd;
+    color: var(--link);
   }
 }
 </style>

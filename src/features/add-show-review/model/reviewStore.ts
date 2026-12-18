@@ -29,31 +29,26 @@ function isReview(value: unknown): value is Review {
     && Math.abs(review.createdAt) <= 8.64e15;
 }
 
-function readReviews(): Record<number, Review[]> {
-  try {
-    const stored: unknown = JSON.parse(globalThis.localStorage.getItem(storageKey) ?? "{}");
-    if (typeof stored !== "object" || stored === null) return {};
-    const reviews: Record<number, Review[]> = {};
-    for (const [key, value] of Object.entries(stored)) {
-      const showId = Number(key);
-      if (/^[1-9]\d*$/.test(key) && Number.isSafeInteger(showId) && Array.isArray(value)) {
-        reviews[showId] = value.filter(isReview);
-      }
+function restoreReviews(stored: unknown): Record<number, Review[]> {
+  if (typeof stored !== "object" || stored === null || Array.isArray(stored)) return {};
+  const reviews: Record<number, Review[]> = {};
+  for (const [key, value] of Object.entries(stored)) {
+    const showId = Number(key);
+    if (/^[1-9]\d*$/.test(key) && Number.isSafeInteger(showId) && Array.isArray(value)) {
+      reviews[showId] = value.filter(isReview);
     }
-    return reviews;
-  } catch {
-    return {};
   }
+  return reviews;
 }
 
 export const useReviewStore = defineStore("show-reviews", () => {
-  const byShow = ref(readReviews());
+  const byShow = ref<Record<number, Review[]>>({});
 
-  function addReview(showId: number, draft: ReviewDraft): "saved" | "session" | "invalid" {
+  function addReview(showId: number, draft: ReviewDraft): boolean {
     const author = draft.author.trim();
     const text = draft.text.trim();
     if (!Number.isSafeInteger(showId) || showId < 1 || !author || !text || !isRating(draft.rating)) {
-      return "invalid";
+      return false;
     }
 
     const createdAt = Date.now();
@@ -61,13 +56,10 @@ export const useReviewStore = defineStore("show-reviews", () => {
     const review = { id: `${createdAt}-${existing.length}`, author, text, rating: draft.rating, createdAt };
     byShow.value[showId] = [review, ...existing];
 
-    try {
-      globalThis.localStorage.setItem(storageKey, JSON.stringify(byShow.value));
-      return "saved";
-    } catch {
-      return "session";
-    }
+    return true;
   }
 
   return { byShow, addReview };
+}, {
+  persist: { key: storageKey, field: "byShow", restore: restoreReviews },
 });

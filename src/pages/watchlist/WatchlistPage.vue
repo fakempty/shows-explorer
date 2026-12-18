@@ -53,16 +53,16 @@ const watchlist = useWatchlistStore();
 
   &__empty {
     padding: 24px 16px;
-    border: 1px solid #334155;
+    border: 1px solid var(--border);
     border-radius: 10px;
-    color: #cbd5e1;
+    color: var(--muted);
 
     p {
       margin: 0 0 12px;
     }
 
     a {
-      color: #93c5fd;
+      color: var(--link);
     }
   }
 

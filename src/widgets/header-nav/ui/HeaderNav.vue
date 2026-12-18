@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
 import { useWatchlistStore } from "@/entities/watchlist";
+import { ThemePreferences } from "@/features/theme-preferences";
 
 const watchlist = useWatchlistStore();
 </script>
@@ -28,14 +29,15 @@ const watchlist = useWatchlistStore();
           aria-live="polite"
         >{{ watchlist.count }}</span>
       </RouterLink>
+      <ThemePreferences />
     </nav>
   </header>
 </template>
 
 <style scoped lang="scss">
 .header {
-  background: #151f34;
-  border-bottom: 1px solid #29354c;
+  background: var(--header);
+  border-bottom: 1px solid var(--border);
 
   &__nav {
     display: flex;
@@ -52,14 +54,14 @@ const watchlist = useWatchlistStore();
     gap: 8px;
     padding: 8px 12px;
     border-radius: 8px;
-    color: #cbd5e1;
+    color: var(--muted);
     font-weight: 600;
     text-decoration: none;
 
     &:hover,
     &--active {
-      background: #263b60;
-      color: #f8fafc;
+      background: var(--highlight);
+      color: var(--text);
     }
   }
 

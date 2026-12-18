@@ -50,7 +50,9 @@ const rating = computed(() => props.show.rating?.average?.toFixed(1) ?? "N/A");
           <dd>{{ show.genres.join(", ") || "Unlisted" }}</dd>
         </div>
       </dl>
-      <p class="details__summary">{{ summary || "No description available." }}</p>
+      <p class="details__summary">
+        {{ summary || "No description available." }}
+      </p>
       <slot name="actions" />
     </div>
   </article>

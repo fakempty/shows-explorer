@@ -7,16 +7,39 @@ const { cast, loading, failed } = useShowCast(() => props.showId);
 </script>
 
 <template>
-  <section class="cast" aria-labelledby="cast-heading">
-    <h2 id="cast-heading">Cast</h2>
-    <p v-if="loading" role="status">Loading cast…</p>
-    <p v-else-if="failed" role="alert">Could not load the cast.</p>
-    <ul v-else-if="cast.length" class="cast__grid">
-      <li v-for="member in cast" :key="`${member.person.id}-${member.character.id}`">
+  <section
+    class="cast"
+    aria-labelledby="cast-heading"
+  >
+    <h2 id="cast-heading">
+      Cast
+    </h2>
+    <p
+      v-if="loading"
+      role="status"
+    >
+      Loading cast…
+    </p>
+    <p
+      v-else-if="failed"
+      role="alert"
+    >
+      Could not load the cast.
+    </p>
+    <ul
+      v-else-if="cast.length"
+      class="cast__grid"
+    >
+      <li
+        v-for="member in cast"
+        :key="`${member.person.id}-${member.character.id}`"
+      >
         <CastCard :member="member" />
       </li>
     </ul>
-    <p v-else>No cast information available.</p>
+    <p v-else>
+      No cast information available.
+    </p>
   </section>
 </template>
 

@@ -554,4 +554,17 @@ onBeforeUnmount(() => {
     opacity: 0.95;
   }
 }
+
+/* equal-card-body-fix */
+.shows-catalog__item {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.shows-catalog__link {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+}
 </style>

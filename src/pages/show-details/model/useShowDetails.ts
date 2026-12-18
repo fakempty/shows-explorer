@@ -1,5 +1,5 @@
 import { ref, watch } from "vue";
-import { fetchShow, type TvShow } from "@/entities/show";
+import { fetchShow, parseShowId, type TvShow } from "@/entities/show";
 import { useWatchlistStore } from "@/entities/watchlist";
 import { HttpError } from "@/shared/api";
 
@@ -13,12 +13,12 @@ export function useShowDetails(showId: () => unknown) {
   const retryCount = ref(0);
 
   watch([showId, retryCount], async ([param], _previous, onCleanup) => {
-    if (typeof param !== "string" || !/^[1-9]\d*$/.test(param) || !Number.isSafeInteger(Number(param))) {
+    const id = parseShowId(param);
+    if (id === null) {
       state.value = { kind: "not-found" };
       return;
     }
 
-    const id = Number(param);
     const controller = new globalThis.AbortController();
     onCleanup(() => controller.abort());
     state.value = { kind: "loading" };

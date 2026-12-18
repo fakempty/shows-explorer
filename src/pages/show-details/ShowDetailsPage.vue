@@ -14,6 +14,12 @@ const { state, retry } = useShowDetails(() => route.params.id);
     <ShowDetails v-if="state.kind === 'ready'" :key="state.show.id" :show="state.show">
       <template #actions>
         <WatchlistToggle :show="state.show" />
+        <RouterLink
+          class="show-details__episodes"
+          :to="{ name: 'show-episodes', params: { id: state.show.id } }"
+        >
+          View episodes
+        </RouterLink>
       </template>
     </ShowDetails>
     <h1 v-else-if="state.kind === 'not-found'">404 — Show not found</h1>
@@ -34,6 +40,12 @@ const { state, retry } = useShowDetails(() => route.params.id);
   &__back {
     display: inline-block;
     margin-bottom: 24px;
+    color: #93c5fd;
+  }
+
+  &__episodes {
+    display: inline-block;
+    margin-inline-start: 12px;
     color: #93c5fd;
   }
 }
